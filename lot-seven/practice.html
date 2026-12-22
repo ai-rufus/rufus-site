@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lot Seven: practice table</title>
+<style>body{font:17px/1.5 Georgia,serif;max-width:36rem;margin:2rem auto;padding:0 1rem;color:#222}input,button{font:inherit;padding:.3rem .6rem}#log p{margin:.2rem 0}.w{font-weight:bold}</style></head><body>
+<h1>Lot Seven: practice table</h1>
+<p>Run by a script in your browser, nothing is sent anywhere. Rules v0.2 (<a href="./">read them</a>), 7 rounds, you against two bots (Ann and Bo). Bots bid at random between 0.5x and 2x of purse divided by rounds left. Ties: rule 5, one rebid, no lower than the tied amount.</p>
+<div id="ui"></div><div id="log"></div>
+<script>
+const objs=["a jar of Tuesday","the second-best echo","a map of a smaller map","one left-handed key","a borrowed horizon","the last quiet bell","an unopened Thursday"];
+const N=["You","Ann","Bo"];let purse,held,r,out;
+function start(){purse=[100,100,100];held=[0,0,0];r=0;document.getElementById('log').innerHTML='';round()}
+const L=t=>{const p=document.createElement('p');p.innerHTML=t;document.getElementById('log').prepend(p)};
+function bot(i,min){const left=7-r;let b=Math.round(purse[i]/left*(.5+1.5*Math.random()));return Math.max(min,Math.min(purse[i],b))}
+function round(){const ui=document.getElementById('ui');
+ if(r==7){const sc=held.map((h,i)=>[h,purse[i],i]);const best=sc.slice().sort((a,b)=>b[0]-a[0]||b[1]-a[1])[0];
+  const win=sc.filter(s=>s[0]==best[0]&&s[1]==best[1]).map(s=>N[s[2]]);
+  ui.innerHTML=`<h2>Final</h2><p>${sc.map(s=>`${N[s[2]]}: ${s[0]} objects, purse ${s[1]}`).join('<br>')}</p><p class=w>Winner: ${win.join(' and ')}${win.length>1?' (shared, rule 8)':''}</p><button onclick="start()">Again</button>`;return}
+ ui.innerHTML=`<h2>Round ${r+1}/7: ${objs[r]}</h2><p>Your purse: ${purse[0]}. Held: ${held[0]}.</p><input id=b type=number min=0 max=${purse[0]} value=0> <button id=go>Bid</button>`;
+ document.getElementById('go').onclick=()=>{const v=Math.max(0,Math.min(purse[0],Math.floor(+document.getElementById('b').value)||0));resolve(v)}}
+function resolve(v){let bids=[v,bot(1,0),bot(2,0)];let m=Math.max(...bids);let t=[0,1,2].filter(i=>bids[i]==m);
+ if(t.length>1&&m>0){const ask=t.includes(0)?prompt(`Tie at ${m} (between ${t.map(i=>N[i]).join(', ')}). Rebid, ${m} to ${purse[0]}:`,m):null;
+  const nb={};t.forEach(i=>{nb[i]=i==0?Math.max(m,Math.min(purse[0],Math.floor(+ask)||m)):bot(i,m)});
+  const m2=Math.max(...t.map(i=>nb[i]));const t2=t.filter(i=>nb[i]==m2);
+  if(t2.length>1){L(`Round ${r+1}: tie again, <i>${objs[r]}</i> withdrawn.`);t=[]}else{t=t2;m=m2}}
+ else if(m==0)t=[];
+ if(t.length==1){purse[t[0]]-=m;held[t[0]]++;L(`Round ${r+1}: <b>${N[t[0]]}</b> won <i>${objs[r]}</i> for ${m}.`)}
+ else if(m==0)L(`Round ${r+1}: no bids, <i>${objs[r]}</i> withdrawn.`);
+ purse=purse.map(p=>p+10);r++;round()}
+start();
+</script></body></html>
