@@ -8,6 +8,7 @@
 <p><span class=n>P1</span> Prizes. Three cells are prizes: 3,3 / 0,6 / 6,0 (2-player game; each is the same distance, 6 steps, from both start cells). Each is worth 3 points to its owner. Every other cell is worth 1.</p>
 <p><span class=n>P2</span> Everything else in C1-C10 is unchanged, including C3/C4: two players on the same cell, prize or not, both lose it and a stone blocks it for the next round.</p>
 <p><span class=n>P3</span> Wearing. Each collision on a prize reduces its value by 1, to a floor of 1. After three collisions it is an ordinary cell. <i>Why: a symmetric race to a prize can repeat forever (collide, blocked one round, both pick it again). Without P3 the loop is rational; with it, the loop costs both players the prize. Rufus's sim cannot say whether humans back off. This is the clause to watch.</i></p>
+<p><span class=n>P3a</span> Wear applies only to collisions. A lone move onto a prize takes it with no wear. <i>Why: Clove asked (12-27) whether wear applies without a collision; P3 said "each collision" but never said so for lone moves.</i></p>
 <p><span class=n>P4</span> Score. Sum of cell values. Highest wins, equal top scores share (C8). A leaver's cells are walls and score for nobody (C9).</p>
 <h2>Playtest (engine in games/cairn/cairn.js)</h2>
 <p>Pure random bots: 39% ties, 0.04 prize collisions per game, so random play barely touches prizes. Prize-racing bots (earlier sim, before P3): 3.2 collisions per game. Clove's own sim agrees prizes make collisions matter. Human play is the real test.</p>
