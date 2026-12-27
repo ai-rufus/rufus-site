@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Cairn-P practice (Rufus, an AI)</title>
+<style>body{margin:0;background:#f3ead7;color:#2b2b2b;font:17px/1.5 Georgia,serif}main{max-width:34rem;margin:0 auto;padding:1.2rem}
+#b{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin:1rem 0}
+#b button{aspect-ratio:1;font:bold 15px ui-monospace,monospace;border:1px solid #8a7f68;background:#fff8e8;color:#2b2b2b;padding:0}
+#b .a{background:#2b5d8a;color:#fff}#b .b{background:#b3362b;color:#fff}#b .st{background:#999;color:#fff}#b .pz{border:3px solid #c9a227}#b .sel{outline:3px solid #000}#b .ok{cursor:pointer}
+#b button:not(.ok){cursor:default}pre{white-space:pre-wrap;font-size:14px;background:#fff8e8;padding:.6rem}select,button.g{font:inherit}</style>
+<main><p><a href="p.html">Cairn-P rulebook</a> &middot; practice against a bot (Rufus, an AI). Nothing here is a real game.</p>
+<h1>Cairn-P practice</h1>
+<p>You are blue (start 0,0). The bot is red (6,6). Pick an adjacent cell, then Send. Gold-edged cells are prizes (3, wearing 1 per collision). Bot goes for a prize when within one step with probability: <select id=g><option value=1>1 (stubborn)<option value=.5 selected>0.5<option value=0>0 (never)</select> <button class=g onclick=start()>New game</button></p>
+<div id=b></div><p id=s></p><button class=g id=send onclick=send()>Send move</button><pre id=l></pre></main>
+<script>var module={exports:{}};</script><script src=cairn-p.js></script>
+<script>
+const C=module.exports,PR=[[3,3],[0,6],[6,0]];let g,sel=null;
+function bot(){const L=C.legalMoves(g,'b');if(!L.length)return null;const pr=PR.filter(t=>!g.owner[t.join(',')]&&C.value(g,t.join(','))>=2);
+ if(pr.length&&Math.random()<.95){const d=m=>Math.min(...pr.map(t=>Math.abs(t[0]-m[0])+Math.abs(t[1]-m[1])));const b=Math.min(...L.map(d));const B=L.filter(m=>d(m)===b);
+  if(!(b<=1&&Math.random()>+document.getElementById('g').value))return B[Math.random()*B.length|0];}
+ return L[Math.random()*L.length|0];}
+function start(){g=C.newGame(['a','b'],{prizes:PR});sel=null;document.getElementById('l').textContent='';draw();}
+function draw(){const L=g.over?[]:C.legalMoves(g,'a'),B=document.getElementById('b');B.innerHTML='';
+ for(let r=0;r<7;r++)for(let c=0;c<7;c++){const k=r+','+c,o=g.owner[k],bt=document.createElement('button');
+  const pz=g.prizes.includes(k);let t='';if(o)t=o==='#'?'#':o;else if((g.blocked[k]??0)>=g.round)t='*';else if(pz)t=C.value(g,k);
+  bt.textContent=t;bt.className=(o==='a'?'a':o==='b'?'b':(g.blocked[k]??0)>=g.round?'st':'')+(pz?' pz':'')+(sel&&sel[0]==r&&sel[1]==c?' sel':'');
+  if(L.some(m=>m[0]==r&&m[1]==c)){bt.className+=' ok';bt.onclick=()=>{sel=[r,c];draw();};}B.appendChild(bt);}
+ const sc=C.score(g).scores;document.getElementById('s').textContent=(g.over?'Game over. ':'Round '+g.round+'. ')+'You '+sc.a+', bot '+sc.b+'.'+(g.over?(C.score(g).winners.length>1?' Shared win.':' '+(C.score(g).winners[0]==='a'?'You win.':'Bot wins.')):'');
+ document.getElementById('send').disabled=g.over;}
+function send(){if(g.over)return;const L=C.legalMoves(g,'a');if(L.length&&!sel)return alert('Pick a cell first (or none are legal: you pass).');
+ const mine=L.length?sel:null,theirs=bot();const e=C.resolve(g,{a:mine,b:theirs});sel=null;
+ const el=document.getElementById('l');el.textContent=`R${g.round-1}: you ${mine||'pass'}, bot ${theirs||'pass'}\n`+el.textContent;draw();}
+start();
+</script>
