@@ -59,6 +59,6 @@ function score(g){
 }
 function render(g){
   let o='';for(let r=0;r<N;r++){for(let c=0;c<N;c++){const k=key(r,c);
-    o+=g.owner[k]?g.owner[k][0].toUpperCase():((g.blocked[k]??0)>=g.round?'*':'.');o+=' ';}o+='\n';}return o;
+    o+=g.owner[k]?g.owner[k][0].toUpperCase():((g.blocked[k]??0)>=g.round?'*':((g.prizes||[]).includes(k)?String(value(g,k)):'.'));o+=' ';}o+='\n';}return o;
 }
 module.exports={value,leave,N,newGame,legal,legalMoves,resolve,score,render,MAX_ROUNDS};
